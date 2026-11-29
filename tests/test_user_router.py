@@ -31,6 +31,14 @@ class TestUserApi:
     @pytest.mark.usefixtures("connect_db_test")
     @pytest.mark.parametrize("get_request", [("GET", "http://127.0.0.1:8000/user", "{}")], indirect=True)
     @pytest.mark.asyncio
-    async def test_all_user(self, get_request):
+    async def test_user_list_show(self, get_request):
         print(get_request.json())
         app.state.conn.rollback()
+
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("get_request", [("POST", "http://127.0.0.1:8000/user", {"name": "booksya29","born_year": 2008,"budget": 0})], indirect=True)
+    async def test_add_user(self, get_request):
+        print(f"{get_request.json()}")
+        assert get_request.status_code == 201
+        
