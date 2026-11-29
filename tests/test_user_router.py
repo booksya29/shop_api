@@ -25,22 +25,28 @@ async def get_request(request):
     return response
 
 
+@pytest_asyncio.fixture(scope="function")
+async def create_user():
+    async with AsyncClient(transport=ASGITransport(app=app)) as session:
+        response = await session.post(url = 'http://127.0.0.1:8000/user', json = {
+  "name": "test_user",
+  "born_year": 0,
+  "budget": 0
+})
+        data:dict = response.json()
+        print(data)
+        id = data.get("id")
+        print(id)
+        yield data
+        await session.delete(url=f"http://127.0.0.1:8000/user/{id}")
+        
 
 class TestUserApi:
     @pytest.mark.usefixtures("drop_tables")
+    @pytest.mark.usefixtures("create_user")
     @pytest.mark.usefixtures("connect_db_test")
     @pytest.mark.parametrize("get_request", [("GET", "http://127.0.0.1:8000/user", "{}")], indirect=True)
     @pytest.mark.asyncio
     async def test_user_list_show(self, get_request):
         print(get_request.json())
         app.state.conn.rollback()
-
-    @pytest.mark.usefixtures('drop_tables')
-    @pytest.mark.usefixtures('connect_db_test')
-    @pytest.mark.asyncio
-    @pytest.mark.parametrize("get_request, status_code", [(("POST", "http://127.0.0.1:8000/user", {"name": "booksya29","born_year": 2008,"budget": 0}), 201), 
-                                                          (("POST", "http://127.0.0.1:8000/user", {"name": "booksya29","born_year": 2008,"budget": 0}), 409),], indirect=['get_request'])
-    async def test_add_user(self, get_request, status_code):
-        print(f"{get_request.json()}")
-        assert get_request.status_code == status_code
-

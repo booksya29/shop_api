@@ -6,16 +6,19 @@ class UsersDatabase:
     def add_new_user(conn, data:NewUser):
         cursor = conn.cursor()
         cursor.execute("SELECT EXISTS(SELECT 1 FROM users WHERE name = %s)", (data.name,))
+        id = None
         if cursor.fetchone()[0]:
             cursor.close()
             raise HTTPException(status_code = 409, detail="User already exists")
         else:
-            cursor.execute("INSERT INTO users(name, born_year, budget) VALUES(%s, %s, %s)", (data.name, data.born_year, data.budget))
+            cursor.execute("INSERT INTO users(name, born_year, budget) VALUES(%s, %s, %s) RETURNING id", (data.name, data.born_year, data.budget))
+            id = cursor.fetchone()[0]
             conn.commit()
         cursor.close()
         return {
             "status":"Success",
             "message":"User successfully added",
+            "id":id,
             "user":data.model_dump()
         }
     @staticmethod
