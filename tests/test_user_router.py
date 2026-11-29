@@ -4,6 +4,8 @@ from httpx import ASGITransport, AsyncClient
 from main import app
 from database import connect_db
 
+
+
 @pytest.fixture(scope = "module")
 def drop_tables():
     app.state.conn.cursor().execute("DELETE FROM users")
