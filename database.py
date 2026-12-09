@@ -1,7 +1,8 @@
+import asyncio
+
 import psycopg2
 import os
 from dotenv import load_dotenv
-
 
 load_dotenv()
 
@@ -25,3 +26,5 @@ def create_tables(conn):
     conn.commit()
     cursor.close()
 
+if __name__ == "__main__":
+    asyncio.run(check_connection())
