@@ -24,4 +24,10 @@ async def main():
         res = await sess.execute(text("SELECT 1"))
         result = res.scalar_one_or_none()
         return result
-        
+
+from ORM.models import *
+async def create_all_tables():
+    async with engine.connect() as sess:
+        await sess.run_sync(Base.metadata.drop_all)
+        await sess.run_sync(Base.metadata.create_all)
+        await sess.commit()

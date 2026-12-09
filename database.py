@@ -25,6 +25,3 @@ def create_tables(conn):
     cursor.execute("CREATE TABLE IF NOT EXISTS transactions(id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, buyer_id INTEGER, product_barcode TEXT, price NUMERIC, b_change NUMERIC, count INTEGER, date DOUBLE PRECISION)")
     conn.commit()
     cursor.close()
-
-if __name__ == "__main__":
-    asyncio.run(check_connection())
